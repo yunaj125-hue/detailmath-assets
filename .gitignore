@@ -1,0 +1,31 @@
+# Local credentials and private source material
+.env
+.env.*
+!.env.example
+credentials.json
+*credentials*.json
+*credential*.env
+*.key
+*.pem
+*.p12
+*.pfx
+local/
+_private/
+
+# Database dumps and ad-hoc backups
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+*.dump
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Generated local files
+__pycache__/
+*.py[cod]
+.DS_Store

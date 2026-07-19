@@ -1,0 +1,55 @@
+name: public-asset-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: scan
+    runs-on: macos-latest
+    environment: public-asset-registry
+    timeout-minutes: 15
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Materialize private registry at the fixed sibling path
+        env:
+          REGISTRY_JSON: ${{ secrets.DETAILMATH_STUDENT_REGISTRY_JSON }}
+          REGISTRY_PATH: ${{ github.workspace }}/../detailmath-os/docs/design/notion_db_audit_2026-07/student_name_registry.json
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import sys
+
+          payload = os.environ.get("REGISTRY_JSON", "")
+          if not payload:
+              print("student registry secret unavailable; failing closed", file=sys.stderr)
+              raise SystemExit(1)
+          try:
+              json.loads(payload)
+          except json.JSONDecodeError:
+              print("student registry secret invalid; failing closed", file=sys.stderr)
+              raise SystemExit(1)
+          os.umask(0o077)
+          destination = pathlib.Path(os.environ["REGISTRY_PATH"])
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          destination.write_text(payload, encoding="utf-8")
+          destination.chmod(0o600)
+          PY
+
+      - name: Run scanner regression tests
+        run: python3 scripts/test_precommit_scan.py
+
+      - name: Scan every tracked Git blob
+        run: python3 scripts/precommit_scan.py --all-tracked
