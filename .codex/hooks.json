@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/Projects/detailmath-os/scripts/codex_session_start_hook.sh\"",
+            "timeout": 60,
+            "statusMessage": "세 컴퓨터 최신 인계 확인 중"
+          }
+        ]
+      }
+    ]
+  }
+}
